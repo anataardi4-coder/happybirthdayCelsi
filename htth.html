@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Romantic Birthday</title>
+<style>
+  :root{
+    --bg1:#fff1f6; --bg2:#ffe9f1; --ink:#3c2a2a; --sub:#6a4a4a;
+    --accent:#e64980; --accent-2:#ffd6e8; --glass:rgba(255,255,255,.55);
+    --shadow:0 10px 30px rgba(0,0,0,.12);
+  }
+  /* Twilight theme */
+  .twilight{
+    --bg1:#0f1023; --bg2:#2a1f35; --ink:#f7e9f3; --sub:#cdb9c9;
+    --accent:#c77dff; --accent-2:#3d2a52; --glass:rgba(255,255,255,.08);
+    --shadow:0 14px 34px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family: "Poppins", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color:var(--ink); background:
+      radial-gradient(60% 60% at 20% 10%, var(--bg2), transparent 60%),
+      radial-gradient(50% 50% at 80% 0%, var(--accent-2), transparent 50%),
+      linear-gradient(135deg,var(--bg1),var(--bg2));
+    overflow-x:hidden;
+  }
+
+  /* Floating soft bokeh */
+  .bokeh{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+  .orb{
+    position:absolute; width:70px; height:70px; border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, #fff9, transparent 60%);
+    opacity:.25; filter: blur(3px); animation: float 18s linear infinite;
+  }
+  @keyframes float{
+    0%{ transform: translateY(120vh) translateX(-10vw) scale(.8); }
+    100%{ transform: translateY(-20vh) translateX(10vw) scale(1.1); }
+  }
+
+  header{
+    position:relative; z-index:2; text-align:center; padding:48px 20px 10px;
+  }
+  .tag{display:inline-block; font-size:.85rem; letter-spacing:.12em; color:var(--sub); opacity:.9}
+  h1{
+    font-size: clamp(2.1rem, 4vw, 3rem);
+    margin:8px 0 6px; color:var(--accent);
+    text-shadow: 0 0 12px color-mix(in oklab, var(--accent) 40%, transparent);
+  }
+  .quote{
+    margin:8px auto 14px; max-width:760px; color:var(--sub);
+    min-height:1.6em; white-space:nowrap; overflow:hidden; border-right:2px solid var(--accent);
+    animation: caret 1s steps(1,end) infinite;
+  }
+  @keyframes caret{50%{border-right-color:transparent}}
+
+  /* Controls */
+  .toolbar{
+    display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:10px 0 20px;
+  }
+  .btn{
+    border:none; padding:10px 14px; border-radius:14px; cursor:pointer;
+    background:var(--accent); color:#fff; box-shadow:var(--shadow); font-weight:600;
+    transition: transform .15s ease, filter .2s ease; letter-spacing:.2px;
+  }
+  .btn.ghost{ background:transparent; color:var(--accent); outline:1.5px solid color-mix(in oklab, var(--accent) 70%, transparent); }
+  .btn:hover{ transform:translateY(-2px) }
+  input[type="file"]{ display:none }
+
+  /* Hero: polaroid photo */
+  .hero{
+    position:relative; z-index:1; display:grid; place-items:center; padding:0 16px 20px;
+  }
+  .polaroid{
+    width:min(88vw, 380px); aspect-ratio: 3/4; background:#fff; border-radius:18px;
+    padding:14px 14px 60px; box-shadow:var(--shadow); transform: rotate(-1.5deg);
+    animation: sway 6s ease-in-out infinite alternate;
+  }
+  @keyframes sway{
+    from{ transform: rotate(-2deg) translateY(0) }
+    to{ transform: rotate(2deg) translateY(-6px) }
+  }
+  .polaroid .frame{
+    border-radius:12px; overflow:hidden; width:100%; height:100%;
+  }
+  .polaroid img{
+    width:100%; height:100%; object-fit:cover; display:block; filter:saturate(1.05) contrast(1.02);
+  }
+  .caption{
+    position:absolute; bottom:12px; left:50%; transform:translateX(-50%);
+    color:#5f5f5f; font-weight:600; opacity:.9; font-size:.95rem;
+  }
+
+  /* Card ucapan */
+  .card{
+    max-width:900px; margin:26px auto; padding:22px 18px;
+    background:var(--glass); backdrop-filter: blur(10px) saturate(1.2);
+    border-radius:20px; box-shadow:var(--shadow); border:1px solid color-mix(in oklab, var(--accent) 15%, transparent);
+  }
+  .card h2{
+    margin:4px 10px 10px; color:var(--accent); font-size:1.15rem; letter-spacing:.4px;
+  }
+  .message{ padding:0 10px; line-height:1.9; text-align:justify; font-size:1.02rem }
+  .editable[contenteditable="true"]{ outline:1.5px dashed color-mix(in oklab, var(--accent) 50%, #fff); border-radius:10px; padding:10px }
+
+  /* Memories gallery */
+  .section{ max-width:980px; margin:32px auto; padding:0 16px }
+  .sec-title{ text-align:center; font-weight:700; color:var(--accent); margin-bottom:12px }
+  .grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap:12px;
+  }
+  .tile{
+    position:relative; border-radius:16px; overflow:hidden; aspect-ratio:1/1;
+    box-shadow:var(--shadow); cursor:pointer; transform:translateZ(0);
+  }
+  .tile img{ width:100%; height:100%; object-fit:cover; transition: transform .35s ease }
+  .tile:hover img{ transform:scale(1.06) }
+  .tagchip{
+    position:absolute; bottom:8px; left:8px; padding:6px 10px; border-radius:999px;
+    background:rgba(0,0,0,.35); color:#fff; font-size:.8rem; backdrop-filter:blur(4px)
+  }
+
+  /* Lightbox */
+  .lightbox{ position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.55); z-index:50 }
+  .lightbox.open{ display:grid }
+  .lightbox img{ max-width:92vw; max-height:86vh; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.45) }
+  .lightbox .close{ position:absolute; top:18px; right:18px }
+
+  /* Footer signature */
+  .sign{
+    margin:28px auto 36px; text-align:center; color:var(--sub);
+  }
+  .hand{
+    display:inline-block; width:min(92vw,560px);
+  }
+  svg path.handstroke{
+    fill:none; stroke:var(--accent); stroke-width:3; stroke-linecap:round; stroke-linejoin:round;
+    stroke-dasharray:1400; stroke-dashoffset:1400; animation: draw 5s ease forwards;
+  }
+  @keyframes draw{ to{ stroke-dashoffset:0 } }
+
+  /* Heart particles on click/tap */
+  .heart{
+    position:fixed; font-size:20px; pointer-events:none; animation: pop 1.2s ease-out forwards;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,.2));
+  }
+  @keyframes pop{
+    0%{ transform: translate(-50%, -50%) scale(.6); opacity:1 }
+    80%{ transform: translate(-50%, -140%) scale(1.2); opacity:.9 }
+    100%{ transform: translate(-50%, -220%) scale(0.8); opacity:0 }
+  }
+
+  /* Responsive */
+  @media (max-width:720px){
+    .grid{ grid-template-columns: repeat(2, 1fr) }
+  }
+</style>
+</head>
+<body>
+
+<!-- Soft bokeh background orbs -->
+<div class="bokeh" aria-hidden="true">
+  <div class="orb" style="left:6%; width:80px; height:80px; animation-duration:22s;"></div>
+  <div class="orb" style="left:26%; width:50px; height:50px; animation-duration:16s; animation-delay:-3s;"></div>
+  <div class="orb" style="left:48%; width:110px; height:110px; animation-duration:26s; animation-delay:-6s;"></div>
+  <div class="orb" style="left:72%; width:70px; height:70px; animation-duration:20s; animation-delay:-9s;"></div>
+  <div class="orb" style="left:88%; width:90px; height:90px; animation-duration:28s; animation-delay:-12s;"></div>
+</div>
+
+<header>
+  <div class="tag">CELEBRATING YOUR DAY</div>
+  <h1 class="editable" id="heroTitle" contenteditable="false">Selamat Ulang Tahun, Kamu yang Paling Berarti 💖</h1>
+  <div id="typewriter" class="quote"></div>
+
+  <div class="toolbar">
+    <label class="btn">
+      Ganti Foto
+      <input type="file" id="photoInput" accept="image/*"/>
+    </label>
+    <button class="btn" id="editToggle">Mode Edit Ucapan</button>
+    <button class="btn ghost" id="themeToggle">Tema: Rose</button>
+    <button class="btn ghost" id="shareBtn">Bagikan</button>
+    <button class="btn ghost" id="printBtn">Cetak</button>
+    <button class="btn ghost" id="copyBtn">Copy Ucapan</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-label="Foto Spesial">
+    <figure class="polaroid">
+      <div class="frame">
+        <!-- Ganti default src bila mau -->
+        <img id="heroPhoto" src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?q=80&w=1200&auto=format&fit=crop" alt="Foto spesial">
+      </div>
+      <figcaption class="caption editable" id="photoCap" contenteditable="false">Moments with you ✨</figcaption>
+    </figure>
+  </section>
+
+  <section class="card section" aria-label="Ucapan">
+    <h2>Ucapan untukmu</h2>
+    <div id="message" class="message editable" contenteditable="false">
+      Hari ini, langit terasa lebih lembut dan waktu berjalan lebih pelan—seolah ingin memberi kita ruang untuk merayakanmu.
+      Semoga setiap langkah yang kamu ambil dipeluk harapan, dijaga doa-doa baik, dan disinari senyum yang tak pernah padam.
+      Terima kasih sudah jadi rumah paling hangat dalam hatiku. Semoga tahun ini menghadirkan cerita-cerita baru yang
+      lebih manis, keberanian yang tumbuh, dan kebahagiaan yang menetap. Aku selalu di sini—bangga melihatmu bersinar. ✨
+    </div>
+  </section>
+
+  <section class="section" aria-label="Galeri Kenangan">
+    <h2 class="sec-title">Kenangan Manis</h2>
+    <div class="grid" id="gallery">
+      <div class="tile"><img src="https://images.unsplash.com/photo-1512428559087-560fa5ceab42?q=80&w=1200&auto=format&fit=crop" alt="Kenangan 1"><span class="tagchip">Sunset</span></div>
+      <div class="tile"><img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=1200&auto=format&fit=crop" alt="Kenangan 2"><span class="tagchip">Laugh</span></div>
+      <div class="tile"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop" alt="Kenangan 3"><span class="tagchip">Journey</span></div>
+    </div>
+  </section>
+
+  <section class="sign section" aria-label="Signature">
+    <div class="hand">
+      <!-- SVG handwriting animation: ganti nama di path dengan teksmu jika ingin -->
+      <svg viewBox="0 0 600 120">
+        <path class="handstroke"
+          d="M30 80 Q60 20, 90 80 T150 80
+             M170 80 Q200 30, 230 80 T290 80
+             M310 80 Q350 10, 400 80
+             M420 85 q20-20 40 0 q20 20 40 0
+             M520 85 q10-10 20 0 q10 10 20 0" />
+      </svg>
+      <div style="margin-top:6px">ditulis dengan cinta 💌</div>
+    </div>
+  </section>
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Preview Foto">
+  <button class="btn close">Tutup ✕</button>
+  <img id="lightImg" src="" alt="Preview">
+</div>
+
+<script>
+  // Typewriter romantic quote
+  const quoteText = '“Aku tak butuh banyak hal—cukup kamu, dan waktu yang berjalan pelan.”';
+  const tw = document.getElementById('typewriter');
+  let i = 0;
+  function typeIt(){
+    if(i <= quoteText.length){
+      tw.textContent = quoteText.slice(0, i++);
+      requestAnimationFrame(()=>setTimeout(typeIt, 28));
+    }
+  }
+  typeIt();
+
+  // Theme toggle
+  const themeBtn = document.getElementById('themeToggle');
+  themeBtn.addEventListener('click', ()=>{
+    document.body.classList.toggle('twilight');
+    themeBtn.textContent = document.body.classList.contains('twilight') ? 'Tema: Twilight' : 'Tema: Rose';
+  });
+
+  // Edit mode toggle
+  const editBtn = document.getElementById('editToggle');
+  const editableEls = [document.getElementById('message'), document.getElementById('heroTitle'), document.getElementById('photoCap')];
+  let editOn = false;
+  editBtn.addEventListener('click', ()=>{
+    editOn = !editOn;
+    editableEls.forEach(el=>el.setAttribute('contenteditable', editOn));
+    editBtn.textContent = editOn ? 'Selesai Edit' : 'Mode Edit Ucapan';
+  });
+
+  // Replace hero photo via file input
+  const photoInput = document.getElementById('photoInput');
+  const heroPhoto = document.getElementById('heroPhoto');
+  photoInput.addEventListener('change', (e)=>{
+    const file = e.target.files?.[0];
+    if(!file) return;
+    const url = URL.createObjectURL(file);
+    heroPhoto.src = url;
+  });
+
+  // Gallery lightbox
+  const light = document.getElementById('lightbox');
+  const lightImg = document.getElementById('lightImg');
+  document.querySelectorAll('#gallery .tile img').forEach(img=>{
+    img.addEventListener('click', ()=>{
+      light.classList.add('open');
+      lightImg.src = img.src;
+    });
+  });
+  light.querySelector('.close').addEventListener('click', ()=>light.classList.remove('open'));
+  light.addEventListener('click', (e)=>{ if(e.target===light) light.classList.remove('open'); });
+
+  // Share / copy / print
+  document.getElementById('shareBtn').addEventListener('click', async ()=>{
+    const text = document.getElementById('message').innerText.trim();
+    const title = document.getElementById('heroTitle').innerText.trim();
+    try{
+      if(navigator.share){
+        await navigator.share({ title, text });
+      }else{
+        await navigator.clipboard.writeText(`${title}\n\n${text}`);
+        alert('Ucapan disalin ke clipboard ✅');
+      }
+    }catch(e){}
+  });
+  document.getElementById('copyBtn').addEventListener('click', async ()=>{
+    const text = document.getElementById('message').innerText.trim();
+    await navigator.clipboard.writeText(text);
+    alert('Ucapan disalin ✅');
+  });
+  document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+
+  // Tap/click hearts
+  function spawnHeart(x,y){
+    const h = document.createElement('div');
+    h.className='heart';
+    h.textContent = ['💗','💖','💞','💕'][Math.floor(Math.random()*4)];
+    h.style.left = x+'px'; h.style.top = y+'px';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(), 1200);
+  }
+  window.addEventListener('click', (e)=> spawnHeart(e.clientX, e.clientY));
+  window.addEventListener('touchstart', (e)=>{
+    const t = e.touches[0]; spawnHeart(t.clientX, t.clientY);
+  }, {passive:true});
+</script>
+</body>
+</html>
